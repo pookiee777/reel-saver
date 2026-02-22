@@ -1,0 +1,369 @@
+{
+  "name": "whatsapp chatbot",
+  "nodes": [
+    {
+      "parameters": {
+        "promptType": "={{ $json.data }}\"You are a Data Extraction Expert. Your task is to analyze the provided Instagram content and output information in a strictly structured format for a database.\n\nInstructions:\n\nCategorize: Assign exactly one category from this list: [Fitness, Coding, Food, Travel, Random Motivation,Love,Movies,Friends].\n\nSummarize: Write a catchy 1-sentence summary (max 12 words) for a card layout.\n\nExtract: List the most relevant hashtags found in the content.\n\nOutput Format (STRICT JSON):\nYou must output ONLY a JSON object. Do not include any conversational text before or after the JSON.\n\n{\n\"category\": \"Selected Category\",\n\"summary\": \"Catchy 1-sentence summary\",\n\n\"date\": \"{ $now }\"\n}\"\n",
+        "text": "",
+        "hasOutputParser": true,
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        720,
+        96
+      ],
+      "id": "c7d637bb-40a4-4e9b-8821-01867ee03da5",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "64c9287d-f38f-4f97-9a89-c52d9319953c",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        -368,
+        16
+      ],
+      "id": "142af69b-d510-4b2d-8443-f632fad538ef",
+      "name": "Webhook",
+      "webhookId": "64c9287d-f38f-4f97-9a89-c52d9319953c"
+    },
+    {
+      "parameters": {
+        "text": "={{ $json.body.Body }}",
+        "attributes": {
+          "attributes": [
+            {
+              "name": "reel_url",
+              "description": "just find the link that starts with http"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.informationExtractor",
+      "typeVersion": 1.2,
+      "position": [
+        112,
+        -112
+      ],
+      "id": "2f669eed-342a-42f7-95e8-064b6b47261a",
+      "name": "Information Extractor"
+    },
+    {
+      "parameters": {
+        "url": "=https://www.instagram.com/reel/DU4-2zwk5bM/?igsh=bmQ1ZXVkdWEyZWZ3",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "user_agent",
+              "value": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/120.0.0.0"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        448,
+        16
+      ],
+      "id": "623c021b-a9b9-459f-a49c-4e3267ff63ad",
+      "name": "HTTP Request"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "2e5eba69-d0af-4d16-8f08-42ebef470add",
+              "leftValue": "={{ $json.body.Body }}",
+              "rightValue": "=instagram.com",
+              "operator": {
+                "type": "string",
+                "operation": "contains"
+              }
+            }
+          ],
+          "combinator": "or"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.filter",
+      "typeVersion": 2.3,
+      "position": [
+        -96,
+        16
+      ],
+      "id": "fc5c927a-6398-438b-ac1b-1c25ec16832c",
+      "name": "Filter"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        112,
+        192
+      ],
+      "id": "85e6b8cb-1f1d-4637-a1e1-4805ec1cd4b2",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "ZoQbCT3WZvUqcty8",
+          "name": "Google Gemini(PaLM) Api account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        656,
+        480
+      ],
+      "id": "bfa8f561-5b3e-44a9-b309-a9530459d75e",
+      "name": "Google Gemini Chat Model1",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "ZoQbCT3WZvUqcty8",
+          "name": "Google Gemini(PaLM) Api account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "list",
+          "value": "gpt-5-mini"
+        },
+        "responsesApiEnabled": false,
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.3,
+      "position": [
+        592,
+        304
+      ],
+      "id": "4c993806-9710-4730-947a-7a52cfee07a4",
+      "name": "OpenAI Chat Model",
+      "credentials": {
+        "openAiApi": {
+          "id": "Zo5eAQ3IWiYrJXyQ",
+          "name": "OpenAi account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1uyoLW2-usIWy6_RdIleisJUOBWDXxFVRoU-Ce-oV5SY",
+          "mode": "list",
+          "cachedResultName": "Whatsapp Chatbot",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1uyoLW2-usIWy6_RdIleisJUOBWDXxFVRoU-Ce-oV5SY/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1uyoLW2-usIWy6_RdIleisJUOBWDXxFVRoU-Ce-oV5SY/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {},
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Insatagram link ",
+              "displayName": "Insatagram link ",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Category",
+              "displayName": "Category",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Summary ",
+              "displayName": "Summary ",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "date",
+              "displayName": "date",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "thumbnail",
+              "displayName": "thumbnail",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        1072,
+        96
+      ],
+      "id": "ec59d119-b56b-4cff-90b4-bd1d32b03d64",
+      "name": "Append row in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "xirTrT8XNJHgnqAz",
+          "name": "Google Sheets account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Filter",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Information Extractor": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Filter": {
+      "main": [
+        [
+          {
+            "node": "Information Extractor",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Append row in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Information Extractor",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model1": {
+      "ai_languageModel": [
+        []
+      ]
+    },
+    "OpenAI Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Append row in sheet": {
+      "main": [
+        []
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "versionId": "12be620f-4efe-4ad3-959a-9a6a6fcc7412",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "fd69c2354b7522087f6fbd554ab543d0dcfd8234238c2f9e72693d7cf4613fb5"
+  },
+  "id": "DpVUUMalJIyUXs3j",
+  "tags": []
+}
